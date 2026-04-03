@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AppCafeteria.Views.FlyoutHeader"
+             HeightRequest="200"
+             BackgroundColor="#904917">
+    
+    <Grid Padding="20">
+        <VerticalStackLayout VerticalOptions="End" Spacing="5">
+            <Border StrokeShape="RoundRectangle 30"
+                    WidthRequest="60"
+                    HeightRequest="60"
+                    HorizontalOptions="Start"
+                    StrokeThickness="0">
+                <Image Source="https://lh3.googleusercontent.com/aida-public/AB6AXuCXOaC08gMYe6ImyN10uWu6F3UkKT5ryO12kuzpjBG2LOFK71hB1Hn0HaDYi267VpPjBIsRn2ho1QZwpFRWIL2LbYgRH52SgQgo-QXd7p2aSRjdvaE7uAlpOuYaIJunKzp6V7X73auDWpJEgWLtlCCdNZOLr-ZOl0BXiYzyeeJDJAHXUt_H5u0Rez9M-z8O1EL9QstCTDujTk7ytPM6Uch5vQQgBUjCKqTMRDNz863zYnppjg509kI4sSXlTuFGlg1KJptsz963SsE"
+                       Aspect="AspectFill" />
+            </Border>
+            
+            <Label Text="The Morning Ritual"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="White" />
+            
+            <Label Text="Bienvenido al buen café"
+                   FontSize="12"
+                   TextColor="#FFDBCA" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

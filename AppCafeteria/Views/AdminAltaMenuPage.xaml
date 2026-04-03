@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             xmlns:models="clr-namespace:AppCafeteria.Models"
+             x:Class="AppCafeteria.Views.AdminAltaMenuPage"
+             BackgroundColor="#FAF9F6"
+             Title="Alta de Menú">
+
+    <ContentPage.BindingContext>
+        <controllers:AdminAltaMenuController />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30" Spacing="30">
+            
+            <!-- Header Section -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="GESTIÓN DE CATÁLOGO" FontSize="10" FontAttributes="Bold" TextColor="#934B19" CharacterSpacing="2" />
+                <Label Text="Alta de Menú" FontSize="36" FontAttributes="Bold,Italic" TextColor="#1A1C1A" />
+                <Label Text="Añade nuevas experiencias gastronómicas a la carta matutina." FontSize="14" TextColor="#564338" />
+            </VerticalStackLayout>
+
+            <!-- Main Form -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="30">
+                
+                <!-- Left Column: Fields -->
+                <VerticalStackLayout Grid.Column="0" Spacing="20">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="NOMBRE DEL PLATILLO" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
+                        <Border StrokeShape="RoundRectangle 15" BackgroundColor="#F4F3F1" Padding="15,5" StrokeThickness="0">
+                            <Entry Text="{Binding ProductoActual.Nombre}" Placeholder="Ej. Croissant de Almendras" TextColor="#1A1C1A" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="PRECIO" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
+                        <Border StrokeShape="RoundRectangle 15" BackgroundColor="#F4F3F1" Padding="15,5" StrokeThickness="0">
+                            <Grid ColumnDefinitions="Auto, *">
+                                <Label Text="$" VerticalOptions="Center" FontAttributes="Bold" Margin="0,0,10,0" />
+                                <Entry Grid.Column="1" Text="{Binding ProductoActual.Precio}" Placeholder="0.00" Keyboard="Numeric" TextColor="#1A1C1A" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="DESCRIPCIÓN" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
+                        <Border StrokeShape="RoundRectangle 15" BackgroundColor="#F4F3F1" Padding="15,5" StrokeThickness="0">
+                            <Editor Text="{Binding ProductoActual.Descripcion}" Placeholder="Describe los ingredientes..." HeightRequest="120" TextColor="#1A1C1A" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- Right Column: Image and Stock -->
+                <VerticalStackLayout Grid.Column="1" Spacing="20">
+                    <Label Text="FOTOGRAFÍA" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
+                    <Border StrokeShape="RoundRectangle 24" BackgroundColor="#F4F3F1" HeightRequest="200" StrokeThickness="2" StrokeDashArray="4,2" Stroke="#DDC1B3">
+                        <Grid>
+                            <Image Source="https://lh3.googleusercontent.com/aida-public/AB6AXuAZS7FJ-5mfPA4cQbSkUOmWLilmLgtTgLrYM0C9KwKu5RGQvUuDYhVTjlJ3ZdU2M6sGSlgKWFI7VNR07UlOxRPrqfohTu7aGVxZBlo9OAIBwq8R70iTBed2PYNZWFm8aL5Qerz6WycuuCNW-cINjUPuKIBCoLzkCkonk6_IryKRwlyz1UuZkg2Uo7QNu_bgd7pu4ifjVjBKSHKfBC1LH60tu2Tak9JdO2cYG1EKnTYoROmQe1V4DzitrBZ64rNG_KzDnLi2WuNlV6w" 
+                                   Aspect="AspectFill" Opacity="0.3" />
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+                                <Label Text="📷" FontSize="30" HorizontalOptions="Center" />
+                                <Label Text="Seleccionar Imagen" FontSize="12" FontAttributes="Bold" TextColor="#934B19" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="CANTIDAD EN STOCK" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
+                        <Border StrokeShape="RoundRectangle 15" BackgroundColor="White" Padding="10" StrokeThickness="1" Stroke="#DDC1B3">
+                            <Grid ColumnDefinitions="Auto, *, Auto">
+                                <Button Grid.Column="0" Command="{Binding DecreaseStockCommand}" Text="-" WidthRequest="50" HeightRequest="50" CornerRadius="12" BackgroundColor="#F4F3F1" TextColor="#934B19" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding Stock}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Button Grid.Column="2" Command="{Binding IncreaseStockCommand}" Text="+" WidthRequest="50" HeightRequest="50" CornerRadius="12" BackgroundColor="#934B19" TextColor="White" FontAttributes="Bold" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Final Actions -->
+            <HorizontalStackLayout Spacing="15" HorizontalOptions="End" Margin="0,20,0,0">
+                <Button Text="Descartar" 
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="#E3E2E0" 
+                        TextColor="#564338" 
+                        FontAttributes="Bold" 
+                        WidthRequest="150" 
+                        HeightRequest="55" 
+                        CornerRadius="15" />
+                <Button Text="Guardar Platillo" 
+                        Command="{Binding SaveCommand}"
+                        TextColor="White" 
+                        FontAttributes="Bold" 
+                        WidthRequest="250" 
+                        HeightRequest="55" 
+                        CornerRadius="15">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#934B19" Offset="0.1" />
+                            <GradientStop Color="#AE602D" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                </Button>
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

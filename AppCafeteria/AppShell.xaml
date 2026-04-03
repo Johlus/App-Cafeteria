@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="AppCafeteria.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:AppCafeteria.Views"
+    xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+    Title="The Morning Ritual"
+    FlyoutHeaderBehavior="Fixed"
+    FlyoutBehavior="Flyout">
+
+    <Shell.BindingContext>
+        <controllers:ShellController />
+    </Shell.BindingContext>
+
+    <Shell.FlyoutHeader>
+        <views:FlyoutHeader />
+    </Shell.FlyoutHeader>
+
+    <!-- Pantalla de Login (Sin menú lateral al inicio) -->
+    <ShellItem Route="login" FlyoutItemIsVisible="False">
+        <ShellContent ContentTemplate="{DataTemplate views:LoginPage}" />
+    </ShellItem>
+
+    <!-- SECCIÓN ADMINISTRADOR -->
+    <FlyoutItem Title="Gestión de Pedidos" IsVisible="{Binding IsAdmin}">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminGestionPedidosPage}" Route="AdminGestion" />
+    </FlyoutItem>
+    <FlyoutItem Title="Alta de Menú" IsVisible="{Binding IsAdmin}">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminAltaMenuPage}" Route="AdminAlta" />
+    </FlyoutItem>
+    <FlyoutItem Title="Menú (Admin)" IsVisible="{Binding IsAdmin}">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminMenuPage}" Route="AdminMenu" />
+    </FlyoutItem>
+    <FlyoutItem Title="Reporte de Ventas" IsVisible="{Binding IsAdmin}">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminReporteVentasPage}" Route="AdminReporte" />
+    </FlyoutItem>
+
+    <!-- SECCIÓN CLIENTE -->
+    <FlyoutItem Title="Menú" IsVisible="{Binding IsCliente}">
+        <ShellContent ContentTemplate="{DataTemplate views:ClientMenuPage}" Route="ClientMenu" />
+    </FlyoutItem>
+    <FlyoutItem Title="Mi Carrito" IsVisible="{Binding IsCliente}">
+        <ShellContent ContentTemplate="{DataTemplate views:ClientCarritoPage}" Route="ClientCarrito" />
+    </FlyoutItem>
+    <FlyoutItem Title="Estado del Pedido" IsVisible="{Binding IsCliente}">
+        <ShellContent ContentTemplate="{DataTemplate views:ClientEstadoPedidoPage}" Route="ClientEstado" />
+    </FlyoutItem>
+    <FlyoutItem Title="Historial de Pedidos" IsVisible="{Binding IsCliente}">
+        <ShellContent ContentTemplate="{DataTemplate views:ClientHistorialPedidosPage}" Route="ClientHistorial" />
+    </FlyoutItem>
+    <FlyoutItem Title="Mi Perfil" IsVisible="{Binding IsCliente}">
+        <ShellContent ContentTemplate="{DataTemplate views:ClientPerfilPage}" Route="ClientPerfil" />
+    </FlyoutItem>
+
+    <!-- RUTAS OCULTAS -->
+    <ShellContent ContentTemplate="{DataTemplate views:DetalleTicketPage}" Route="DetalleTicket" FlyoutItemIsVisible="False" />
+
+    <!-- Footer del Menú -->
+    <MenuItem Text="Cerrar Sesión" Command="{Binding LogoutCommand}" />
+
+</Shell>

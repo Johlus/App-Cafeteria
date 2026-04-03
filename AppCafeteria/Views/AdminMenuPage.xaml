@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             xmlns:models="clr-namespace:AppCafeteria.Models"
+             xmlns:converters="clr-namespace:AppCafeteria.Converters"
+             x:Class="AppCafeteria.Views.AdminMenuPage"
+             BackgroundColor="#FAF9F6"
+             Title="Admin Dashboard">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+            <converters:AvailabilityColorConverter x:Key="AvailabilityColorConverter" />
+            <converters:AvailabilityTextConverter x:Key="AvailabilityTextConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.BindingContext>
+        <controllers:AdminMenuController />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto, *">
+        <!-- Dashboard Header -->
+        <Border Grid.Row="0" BackgroundColor="White" Padding="20, 15" StrokeThickness="0">
+            <Border.Shadow>
+                <Shadow Brush="Black" Offset="0,2" Radius="10" Opacity="0.05" />
+            </Border.Shadow>
+            <HorizontalStackLayout HorizontalOptions="FillAndExpand" Spacing="20">
+                <VerticalStackLayout Spacing="2" HorizontalOptions="StartAndExpand">
+                    <Label Text="Admin Dashboard" FontSize="24" FontAttributes="Bold" TextColor="#1A1C1A" />
+                    <Label Text="Gestiona el menú diario y el inventario." FontSize="12" TextColor="#564338" />
+                </VerticalStackLayout>
+                
+                <Button Text="+" 
+                        Command="{Binding AddProductCommand}"
+                        WidthRequest="50" 
+                        HeightRequest="50" 
+                        CornerRadius="25" 
+                        TextColor="White" 
+                        FontSize="24"
+                        FontAttributes="Bold">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#934B19" Offset="0.1" />
+                            <GradientStop Color="#AE602D" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                </Button>
+            </HorizontalStackLayout>
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="20">
+                
+                <CollectionView ItemsSource="{Binding Productos}">
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout Orientation="Vertical" Span="1" VerticalItemSpacing="20" />
+                    </CollectionView.ItemsLayout>
+                    
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Producto">
+                            <Border StrokeShape="RoundRectangle 20" BackgroundColor="White" StrokeThickness="0" Padding="12">
+                                <Border.Shadow>
+                                    <Shadow Brush="#934B19" Offset="0,10" Radius="20" Opacity="0.05" />
+                                </Border.Shadow>
+                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="15">
+                                    <Border Grid.Column="0" WidthRequest="100" HeightRequest="100" StrokeShape="RoundRectangle 15" StrokeThickness="0">
+                                        <Image Source="{Binding ImagenUrl}" Aspect="AspectFill" />
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <Label Text="{Binding Nombre}" FontSize="18" FontAttributes="Bold" TextColor="#1A1C1A" MaxLines="1" />
+                                        <Label Text="{Binding Precio, StringFormat='${0:F2}'}" FontSize="16" FontAttributes="Bold" TextColor="#934B19" />
+                                        <Border BackgroundColor="{Binding IsDisponible, Converter={StaticResource AvailabilityColorConverter}}" 
+                                                Padding="10,2" StrokeShape="RoundRectangle 10" HorizontalOptions="Start" StrokeThickness="0">
+                                            <Label Text="{Binding IsDisponible, Converter={StaticResource AvailabilityTextConverter}}" 
+                                                   TextColor="White" FontSize="10" FontAttributes="Bold" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Column="2" Spacing="10" VerticalOptions="Center">
+                                        <Button Command="{Binding Source={RelativeSource AncestorType={x:Type controllers:AdminMenuController}}, Path=EditProductCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Text="Editar" 
+                                                FontSize="12" 
+                                                BackgroundColor="#F4F3F1" 
+                                                TextColor="#934B19" 
+                                                HeightRequest="40" 
+                                                WidthRequest="80"
+                                                CornerRadius="10" />
+                                        <Button Command="{Binding Source={RelativeSource AncestorType={x:Type controllers:AdminMenuController}}, Path=DeleteProductCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Text="Eliminar" 
+                                                FontSize="12" 
+                                                BackgroundColor="#FDF0E9" 
+                                                TextColor="#BA1A1A" 
+                                                HeightRequest="40" 
+                                                WidthRequest="80"
+                                                CornerRadius="10" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

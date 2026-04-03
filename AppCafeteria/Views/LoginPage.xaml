@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             x:Class="AppCafeteria.Views.LoginPage"
+             BackgroundColor="#FAF9F6"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.BindingContext>
+        <controllers:LoginController />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <Grid RowDefinitions="Auto, Auto, *, Auto" Padding="30, 60, 30, 40">
+            
+            <!-- Logo e Identidad -->
+            <VerticalStackLayout Grid.Row="0" Spacing="20" HorizontalOptions="Center">
+                <Border StrokeShape="RoundRectangle 60"
+                        WidthRequest="120"
+                        HeightRequest="120"
+                        HorizontalOptions="Center"
+                        StrokeThickness="0">
+                    <Border.Shadow>
+                        <Shadow Brush="#904917" Offset="0,10" Radius="30" Opacity="0.1" />
+                    </Border.Shadow>
+                    <Image Source="https://lh3.googleusercontent.com/aida-public/AB6AXuCXOaC08gMYe6ImyN10uWu6F3UkKT5ryO12kuzpjBG2LOFK71hB1Hn0HaDYi267VpPjBIsRn2ho1QZwpFRWIL2LbYgRH52SgQgo-QXd7p2aSRjdvaE7uAlpOuYaIJunKzp6V7X73auDWpJEgWLtlCCdNZOLr-ZOl0BXiYzyeeJDJAHXUt_H5u0Rez9M-z8O1EL9QstCTDujTk7ytPM6Uch5vQQgBUjCKqTMRDNz863zYnppjg509kI4sSXlTuFGlg1KJptsz963SsE"
+                           Aspect="AspectFill" />
+                </Border>
+                
+                <Label Text="The Morning Ritual"
+                       FontSize="36"
+                       FontAttributes="Italic,Bold"
+                       TextColor="#904917"
+                       HorizontalOptions="Center" />
+                
+                <Label Text="CULTIVANDO MOMENTOS DE CALMA Y SABOR."
+                       FontSize="12"
+                       CharacterSpacing="2"
+                       TextColor="#564338"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- Sección de Bienvenida -->
+            <VerticalStackLayout Grid.Row="1" Spacing="8" Margin="0,60,0,0">
+                <Label Text="Bienvenido de nuevo"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="#1A1C1A" />
+                <Label Text="Inicia sesión para continuar con tu ritual diario de café y bienestar."
+                       FontSize="16"
+                       TextColor="#564338"
+                       LineHeight="1.4" />
+            </VerticalStackLayout>
+
+            <!-- Botón de Acción -->
+            <VerticalStackLayout Grid.Row="2" VerticalOptions="Center" Margin="0,40,0,0">
+                <Button Command="{Binding LoginWithGoogleCommand}"
+                        Text="Ingresar con Google"
+                        IsVisible="{Binding IsNotBusy}"
+                        TextColor="White"
+                        FontSize="18"
+                        FontAttributes="Bold"
+                        CornerRadius="24"
+                        HeightRequest="65"
+                        Padding="20,0">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#904917" Offset="0.1" />
+                            <GradientStop Color="#AE602D" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                    <Button.Shadow>
+                        <Shadow Brush="#904917" Offset="0,10" Radius="20" Opacity="0.2" />
+                    </Button.Shadow>
+                </Button>
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="#904917"
+                                   HorizontalOptions="Center" />
+                
+                <Label Text="Iniciando tu ritual..." 
+                       IsVisible="{Binding IsBusy}"
+                       HorizontalOptions="Center"
+                       Margin="0,10,0,0"
+                       TextColor="#904917" />
+            </VerticalStackLayout>
+
+            <!-- Footer Decorativo -->
+            <Label Grid.Row="3" 
+                   Text="© 2026 The Morning Ritual" 
+                   HorizontalOptions="Center" 
+                   FontSize="12" 
+                   TextColor="#8A7266" />
+            
+        </Grid>
+    </ScrollView>
+</ContentPage>

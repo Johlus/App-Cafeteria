@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             xmlns:models="clr-namespace:AppCafeteria.Models"
+             xmlns:converters="clr-namespace:AppCafeteria.Converters"
+             x:Class="AppCafeteria.Views.ClientEstadoPedidoPage"
+             BackgroundColor="#FAF9F6"
+             Title="Estado del Ritual">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.BindingContext>
+        <controllers:ClientEstadoPedidoController />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="40">
+            
+            <!-- Live Status Header -->
+            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Border BackgroundColor="#FDF0E9" Padding="15,6" StrokeShape="RoundRectangle 20" StrokeThickness="0" HorizontalOptions="Center">
+                    <Label Text="ESTADO EN VIVO" FontSize="10" FontAttributes="Bold" CharacterSpacing="2" TextColor="#934B19" />
+                </Border>
+                <Label HorizontalTextAlignment="Center">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Tu pedido está: " FontSize="28" FontAttributes="Bold" TextColor="#1A1C1A" />
+                            <Span Text="{Binding UltimoPedido.EstadoTexto, FallbackValue='N/A'}" FontSize="28" FontAttributes="Italic,Bold" TextColor="#934B19" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label Text="Nuestros baristas están cuidando cada detalle de tu selección artesanal."
+                       IsVisible="{Binding TienePedidoActivo}"
+                       FontSize="14" TextColor="#564338" HorizontalTextAlignment="Center" />
+                <Label Text="No hay una orden activa en este momento."
+                       IsVisible="{Binding TienePedidoActivo, Converter={StaticResource InverseBoolConverter}}"
+                       FontSize="14" TextColor="#BA1A1A" HorizontalTextAlignment="Center" FontAttributes="Bold" />
+            </VerticalStackLayout>
+
+            <!-- Main Visual -->
+            <Grid HeightRequest="350" WidthRequest="320" HorizontalOptions="Center">
+                <Border StrokeShape="RoundRectangle 40" StrokeThickness="0">
+                    <Border.Shadow>
+                        <Shadow Brush="#934B19" Offset="0,20" Radius="40" Opacity="0.1" />
+                    </Border.Shadow>
+                    <Image Source="https://lh3.googleusercontent.com/aida-public/AB6AXuAlqGASK8yRcmEAZmZ99VfKWFl99O3HJPN30WGDiBJBixSSiXJDYEGvmf-1-Atxu_KBwl5Ow4KyURvIwAN5uVvrMCAx50xGUbvGGSDjqZP3STrPNW-2MaxyOrIE0pKqSBQfoI91IOWfkJOcLVKyivnKkG-tKVxzAQRnbyQiGepCFnyizwtaS9tf7QXfiJ6DPKYsUY86Z2_FpXxcekmoMvmKFdbIHASHY17gAZCB2DRGpOlOGy2A4gLhluYMgpwGYuHVxl5IqJjeo9Q"
+                           Aspect="AspectFill" />
+                </Border>
+                
+                <!-- Floating Badge -->
+                <Border VerticalOptions="End" Margin="0,0,0,-25" BackgroundColor="White" Padding="25,15" StrokeShape="RoundRectangle 20" StrokeThickness="0" WidthRequest="250">
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Offset="0,10" Radius="20" Opacity="0.1" />
+                    </Border.Shadow>
+                    <HorizontalStackLayout Spacing="15">
+                        <Border BackgroundColor="#934B19" WidthRequest="45" HeightRequest="45" StrokeShape="RoundRectangle 22" StrokeThickness="0">
+                            <Label Text="☕" VerticalOptions="Center" HorizontalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="TIEMPO ESTIMADO" FontSize="9" FontAttributes="Bold" TextColor="#564338" CharacterSpacing="1" />
+                            <Label Text="{Binding TiempoEstimado}" FontSize="18" FontAttributes="Bold" TextColor="#934B19" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Bento Cards -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="15" RowDefinitions="Auto" Margin="0,30,0,0">
+                <Border Grid.Column="0" BackgroundColor="#F4F3F1" StrokeShape="RoundRectangle 24" Padding="20" StrokeThickness="0">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="📋" FontSize="20" />
+                        <VerticalStackLayout VerticalOptions="End">
+                            <Label Text="Pedido" FontAttributes="Bold" TextColor="#1A1C1A" />
+                            <Label Text="{Binding UltimoPedido.Id, StringFormat='#{0}', FallbackValue='N/A'}" FontSize="12" TextColor="#564338" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+                
+                <Border Grid.Column="1" BackgroundColor="#F4F3F1" StrokeShape="RoundRectangle 24" Padding="20" StrokeThickness="0">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="📍" FontSize="20" />
+                        <VerticalStackLayout VerticalOptions="End">
+                            <Label Text="Recogida" FontAttributes="Bold" TextColor="#1A1C1A" />
+                            <Label Text="{Binding DireccionEntrega}" FontSize="12" TextColor="#564338" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Action Section -->
+            <VerticalStackLayout Spacing="10" Margin="0,20,0,0" IsVisible="{Binding TienePedidoActivo}">
+                <Button Text="Cancelar Pedido"
+                        Command="{Binding CancelOrderCommand}"
+                        IsVisible="{Binding CanCancel}"
+                        BackgroundColor="#E3E2E0"
+                        TextColor="#BA1A1A"
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        HeightRequest="60"
+                        CornerRadius="15" />
+                <Label Text="Podrás cancelar tu pedido hasta que comience el proceso de entrega."
+                       IsVisible="{Binding CanCancel}"
+                       FontSize="11" TextColor="#8A7266" HorizontalTextAlignment="Center" FontAttributes="Italic" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

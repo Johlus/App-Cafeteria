@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             xmlns:models="clr-namespace:AppCafeteria.Models"
+             xmlns:syncfusion="clr-namespace:Syncfusion.Maui.DataGrid;assembly=Syncfusion.Maui.DataGrid"
+             x:Class="AppCafeteria.Views.AdminGestionPedidosPage"
+             BackgroundColor="#FAF9F6"
+             Title="Gestión de Pedidos">
+
+    <ContentPage.BindingContext>
+        <controllers:AdminGestionPedidosController />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        
+        <!-- Dashboard Header -->
+        <VerticalStackLayout Grid.Row="0" Padding="25" Spacing="5">
+            <Label Text="Order Management" FontSize="36" FontAttributes="Bold" TextColor="#1A1C1A" />
+            <Label Text="Solicitudes en tiempo real de tus invitados." FontSize="14" TextColor="#564338" />
+        </VerticalStackLayout>
+
+        <!-- Filters -->
+        <Border Grid.Row="1" BackgroundColor="#F4F3F1" Margin="25,0" Padding="5" StrokeShape="RoundRectangle 15" StrokeThickness="0">
+            <Grid ColumnDefinitions="*, *, *">
+                <Button Grid.Column="0" Text="Todos" BackgroundColor="White" TextColor="#934B19" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
+                <Button Grid.Column="1" Text="Pendientes" BackgroundColor="Transparent" TextColor="#564338" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
+                <Button Grid.Column="2" Text="En Proceso" BackgroundColor="Transparent" TextColor="#564338" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
+            </Grid>
+        </Border>
+
+        <!-- Orders Grid (Syncfusion) -->
+        <Border Grid.Row="2" Margin="25" StrokeShape="RoundRectangle 24" StrokeThickness="0" BackgroundColor="White" Padding="10">
+            <Border.Shadow>
+                <Shadow Brush="#934B19" Offset="0,15" Radius="30" Opacity="0.05" />
+            </Border.Shadow>
+            <syncfusion:SfDataGrid x:Name="ordersGrid"
+                                   ItemsSource="{Binding PedidosActivos}"
+                                   ColumnWidthMode="Fill"
+                                   HeaderRowHeight="60"
+                                   RowHeight="70"
+                                   SelectionMode="Single"
+                                   AutoGenerateColumnsMode="None">
+                
+                <syncfusion:SfDataGrid.Columns>
+                    <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="ID" />
+                    <syncfusion:DataGridTextColumn MappingName="UsuarioId" HeaderText="Cliente" />
+                    <syncfusion:DataGridTextColumn MappingName="EstadoTexto" HeaderText="Estado" />
+                    
+                    <syncfusion:DataGridTemplateColumn HeaderText="Acción">
+                        <syncfusion:DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="models:Pedido">
+                                <Button Text="➔" 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type controllers:AdminGestionPedidosController}}, Path=UpdateStatusCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#934B19"
+                                        TextColor="White"
+                                        HeightRequest="35"
+                                        WidthRequest="35"
+                                        CornerRadius="17"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Center"
+                                        Padding="0" />
+                            </DataTemplate>
+                        </syncfusion:DataGridTemplateColumn.CellTemplate>
+                    </syncfusion:DataGridTemplateColumn>
+                </syncfusion:SfDataGrid.Columns>
+            </syncfusion:SfDataGrid>
+        </Border>
+
+    </Grid>
+</ContentPage>

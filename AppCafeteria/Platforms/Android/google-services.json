@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "158164844420",
+    "project_id": "appritual-d03ac",
+    "storage_bucket": "appritual-d03ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158164844420:android:e9a646efa896c2687667d1",
+        "android_client_info": {
+          "package_name": "com.companyname.appcafeteria"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCulnHUHxatLmeLxuXzrTymcut9IT-bZY8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

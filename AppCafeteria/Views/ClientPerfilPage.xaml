@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             xmlns:models="clr-namespace:AppCafeteria.Models"
+             x:Class="AppCafeteria.Views.ClientPerfilPage"
+             BackgroundColor="#FAF9F6"
+             Title="Mi Perfil">
+
+    <ContentPage.BindingContext>
+        <controllers:ClientPerfilController />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30" Spacing="40">
+            
+            <!-- Hero Section -->
+            <VerticalStackLayout Spacing="5" HorizontalOptions="Center">
+                <Label Text="Mi Perfil"
+                       FontSize="36"
+                       FontAttributes="Bold"
+                       TextColor="#904917"
+                       HorizontalOptions="Center" />
+                <Label Text="Gestiona tus datos personales y preferencias de entrega."
+                       FontSize="14"
+                       TextColor="#564338"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- Profile Card -->
+            <Grid HorizontalOptions="Center" WidthRequest="150" HeightRequest="150">
+                <Border StrokeShape="RoundRectangle 30" StrokeThickness="0">
+                    <Border.Shadow>
+                        <Shadow Brush="#904917" Offset="0,15" Radius="30" Opacity="0.1" />
+                    </Border.Shadow>
+                    <Image Source="{Binding UsuarioActual.FotoUrl, FallbackValue='https://images.unsplash.com/photo-1511367461989-f85a21fda167?q=80&amp;w=300'}"
+                           Aspect="AspectFill" />
+                </Border>
+                <Border BackgroundColor="#904917" 
+                        WidthRequest="40" 
+                        HeightRequest="40" 
+                        StrokeShape="RoundRectangle 20" 
+                        HorizontalOptions="End" 
+                        VerticalOptions="End" 
+                        Margin="0,0,-10,-10">
+                    <Label Text="✎" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <!-- Form Section -->
+            <Border StrokeShape="RoundRectangle 24" Padding="20" BackgroundColor="#F4F3F1" StrokeThickness="0">
+                <VerticalStackLayout Spacing="25">
+                
+                <!-- Nombre (Read-only) -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="NOMBRE COMPLETO" FontSize="10" FontAttributes="Bold" CharacterSpacing="1" TextColor="#564338" Margin="5,0"/>
+                    <Border StrokeShape="RoundRectangle 12" BackgroundColor="#E3E2E0" Padding="15,12" StrokeThickness="0">
+                        <Label Text="{Binding UsuarioActual.Nombre}" TextColor="#564338" FontAttributes="Bold" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Teléfono (Editable) -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="TELÉFONO" FontSize="10" FontAttributes="Bold" CharacterSpacing="1" TextColor="#564338" Margin="5,0"/>
+                    <Border StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="15,5" StrokeThickness="1" Stroke="#DDC1B3">
+                        <Entry Text="{Binding UsuarioActual.Telefono}" Placeholder="Número de contacto" Keyboard="Numeric" MaxLength="10" TextColor="#1A1C1A" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Email (Read-only) -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="CORREO ELECTRÓNICO" FontSize="10" FontAttributes="Bold" CharacterSpacing="1" TextColor="#564338" Margin="5,0"/>
+                    <Border StrokeShape="RoundRectangle 12" BackgroundColor="#E3E2E0" Padding="15,12" StrokeThickness="0">
+                        <Label Text="{Binding UsuarioActual.Email}" TextColor="#564338" FontAttributes="Bold" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Domicilio (Editable) -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="DOMICILIO DE ENTREGA" FontSize="10" FontAttributes="Bold" CharacterSpacing="1" TextColor="#564338" Margin="5,0"/>
+                    <Border StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="15,5" StrokeThickness="1" Stroke="#DDC1B3">
+                        <Editor Text="{Binding UsuarioActual.Direccion}" Placeholder="Calle, número, colonia..." AutoSize="TextChanges" HeightRequest="100" TextColor="#1A1C1A" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Action Buttons -->
+                <VerticalStackLayout Spacing="12" Margin="0,15,0,0">
+                    <Button Text="Guardar Cambios"
+                            Command="{Binding GuardarCambiosCommand}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            HeightRequest="60"
+                            CornerRadius="15">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#904917" Offset="0.1" />
+                                <GradientStop Color="#AE602D" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Button.Background>
+                    </Button>
+                    <Button Text="Cancelar"
+                            Command="{Binding CancelCommand}"
+                            BackgroundColor="#E3E2E0"
+                            TextColor="#1A1C1A"
+                            FontAttributes="Bold"
+                            HeightRequest="60"
+                            CornerRadius="15" />
+                </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             xmlns:models="clr-namespace:AppCafeteria.Models"
+             xmlns:converters="clr-namespace:AppCafeteria.Converters"
+             xmlns:syncfusion="clr-namespace:Syncfusion.Maui.DataGrid;assembly=Syncfusion.Maui.DataGrid"
+             x:Class="AppCafeteria.Views.ClientHistorialPedidosPage"
+             BackgroundColor="#FAF9F6"
+             Title="Tus Momentos Ritual">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+            <converters:AvailabilityTextConverter x:Key="AvailabilityTextConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.BindingContext>
+        <controllers:ClientHistorialPedidosController />
+    </ContentPage.BindingContext>
+
+    <RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding RefreshCommand}">
+        <Grid RowDefinitions="Auto, Auto, *" Padding="20" RowSpacing="20">
+            
+            <!-- Welcome Header (Row 0) -->
+            <VerticalStackLayout Grid.Row="0" Spacing="5">
+                <Label Text="Tus Momentos Ritual"
+                       FontSize="36"
+                       FontAttributes="Bold"
+                       TextColor="#904917" />
+                <Label Text="Revive tus experiencias favoritas o sigue tu pedido actual."
+                       FontSize="16"
+                       TextColor="#564338" />
+            </VerticalStackLayout>
+
+            <!-- Active Order Card (Row 1) -->
+            <Grid Grid.Row="1">
+                <!-- Placeholder when no active order -->
+                <Border IsVisible="{Binding TienePedidoActivo, Converter={StaticResource InverseBoolConverter}}"
+                        StrokeShape="RoundRectangle 30"
+                        BackgroundColor="#F4F3F1"
+                        StrokeThickness="0"
+                        Padding="30">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                        <Label Text="☕" FontSize="40" HorizontalOptions="Center" />
+                        <Label Text="En espera de tu próximo pedido" 
+                               FontAttributes="Bold" 
+                               TextColor="#564338" 
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Active Order Content -->
+                <Border IsVisible="{Binding TienePedidoActivo}"
+                        StrokeShape="RoundRectangle 30"
+                        BackgroundColor="White"
+                        StrokeThickness="0"
+                        Padding="20">
+                    <Border.Shadow>
+                        <Shadow Brush="#904917" Offset="0,15" Radius="30" Opacity="0.08" />
+                    </Border.Shadow>
+                    <Grid RowDefinitions="Auto, Auto, Auto" ColumnDefinitions="Auto, *" ColumnSpacing="20">
+                        <Border Grid.RowSpan="3" Grid.Column="0" 
+                                WidthRequest="100" 
+                                HeightRequest="100" 
+                                StrokeShape="RoundRectangle 15"
+                                StrokeThickness="0">
+                            <Image Source="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&amp;w=300" 
+                                   Aspect="AspectFill" />
+                        </Border>
+
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="4">
+                            <Border BackgroundColor="#FDF0E9" Padding="12,4" StrokeShape="RoundRectangle 10" HorizontalOptions="Start">
+                                <Label Text="{Binding PedidoActivo.EstadoTexto}" 
+                                       FontSize="10" FontAttributes="Bold" TextColor="#904917" CharacterSpacing="1"/>
+                            </Border>
+                            <Label Text="{Binding PedidoActivo.Id, StringFormat='Pedido #{0}'}" FontSize="20" FontAttributes="Bold" TextColor="#1A1C1A" />
+                            <Label Text="{Binding PedidoActivo.Fecha, StringFormat='{0:dd MMM, yyyy • HH:mm}'}" FontSize="12" TextColor="#564338" />
+                        </VerticalStackLayout>
+
+                        <ProgressBar Grid.Row="1" Grid.Column="1" 
+                                     Progress="0.6" 
+                                     ProgressColor="#904917" 
+                                     Margin="0,15,0,0"/>
+
+                        <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" Spacing="5">
+                            <Label Text="Siguiendo el aroma..." FontSize="13" FontAttributes="Bold" TextColor="#904917" />
+                            <Label Text="→" TextColor="#904917" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Previous Orders Grid Section (Row 2) -->
+            <Grid Grid.Row="2" RowDefinitions="Auto, *">
+                <Label Grid.Row="0" Text="Pedidos Pasados" FontSize="20" FontAttributes="Bold" TextColor="#1A1C1A" Margin="0,0,0,10" />
+                
+                <Border Grid.Row="1" StrokeShape="RoundRectangle 20" StrokeThickness="0" BackgroundColor="#F4F3F1" Padding="5">
+                    <syncfusion:SfDataGrid x:Name="dataGrid"
+                                           ItemsSource="{Binding PedidosPasados}"
+                                           SelectionChanged="OnDataGridSelectionChanged"
+                                           ColumnWidthMode="Fill"
+                                           HeaderRowHeight="50"
+                                           RowHeight="60"
+                                           SelectionMode="Single"
+                                           AutoGenerateColumnsMode="None">
+                        
+                        <syncfusion:SfDataGrid.Columns>
+                            <syncfusion:DataGridTextColumn MappingName="Id" 
+                                                           HeaderText="ID" />
+                            
+                            <syncfusion:DataGridTextColumn MappingName="Fecha" 
+                                                           HeaderText="Fecha" 
+                                                           Format="dd/MM/yy" />
+                            
+                            <syncfusion:DataGridTextColumn MappingName="EstadoTexto" 
+                                                           HeaderText="Estado" />
+                            
+                            <syncfusion:DataGridTextColumn MappingName="Total" 
+                                                           HeaderText="Total" 
+                                                           Format="$0.00" />
+                        </syncfusion:SfDataGrid.Columns>
+                    </syncfusion:SfDataGrid>
+                </Border>
+            </Grid>
+
+        </Grid>
+    </RefreshView>
+</ContentPage>

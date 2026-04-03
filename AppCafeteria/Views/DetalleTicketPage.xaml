@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controllers="clr-namespace:AppCafeteria.Controllers"
+             xmlns:models="clr-namespace:AppCafeteria.Models"
+             xmlns:syncfusion="clr-namespace:Syncfusion.Maui.DataGrid;assembly=Syncfusion.Maui.DataGrid"
+             xmlns:converters="clr-namespace:AppCafeteria.Converters"
+             x:Class="AppCafeteria.Views.DetalleTicketPage"
+             BackgroundColor="#FAF9F6"
+             Title="Detalle del Ritual"
+             Shell.FlyoutBehavior="Disabled"
+             Shell.NavBarIsVisible="True"
+             Shell.PresentationMode="Animated">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+            <converters:UpperCaseConverter x:Key="UpperCaseConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ContentPage.BindingContext>
+        <controllers:DetalleTicketController />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="25">
+            
+            <!-- Ticket Container -->
+            <Border StrokeShape="RoundRectangle 12" BackgroundColor="White" StrokeThickness="0">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,20" Radius="40" Opacity="0.1" />
+                </Border.Shadow>
+                
+                <VerticalStackLayout Spacing="0">
+                    <!-- Ticket Header -->
+                    <VerticalStackLayout Padding="30" Spacing="10" HorizontalOptions="Center">
+                        <Border BackgroundColor="#FDF0E9" WidthRequest="60" HeightRequest="60" StrokeShape="RoundRectangle 30" StrokeThickness="0" HorizontalOptions="Center">
+                            <Label Text="☕" VerticalOptions="Center" HorizontalOptions="Center" FontSize="24" />
+                        </Border>
+                        <Label Text="Detalle de Pedido" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" TextColor="#1A1C1A" />
+                        <Label Text="{Binding OrderId, StringFormat='ORDEN #{0}'}" 
+                               FontSize="10" FontAttributes="Bold" CharacterSpacing="2" HorizontalOptions="Center" TextColor="#564338" />
+                        
+                        <VerticalStackLayout Margin="0,20,0,0" Spacing="2" HorizontalOptions="Center">
+                            <Label Text="{Binding NombreCliente}" FontSize="18" FontAttributes="Bold" TextColor="#934B19" HorizontalOptions="Center" />
+                            <Label Text="{Binding PedidoActual.Fecha, StringFormat='{0:dd MMMM, yyyy • HH:mm}'}" FontSize="12" TextColor="#564338" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Divider -->
+                    <BoxView HeightRequest="1" Color="#F4F3F1" Margin="30,0" />
+
+                    <!-- Items Grid (Syncfusion) -->
+                    <VerticalStackLayout Padding="20">
+                        <syncfusion:SfDataGrid ItemsSource="{Binding PedidoActual.Detalles}"
+                                               ColumnWidthMode="Fill"
+                                               HeaderRowHeight="50"
+                                               AutoGenerateColumnsMode="None"
+                                               RowHeight="60"
+                                               Margin="0, 15, 0, 0">
+                            <syncfusion:SfDataGrid.Columns>
+                                <syncfusion:DataGridTemplateColumn HeaderText="Producto">
+                                    <syncfusion:DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <VerticalStackLayout VerticalOptions="Center" Padding="10,0">
+                                                <Label Text="{Binding ProductoNombre}" 
+                                                       FontSize="14" 
+                                                       FontAttributes="Bold" 
+                                                       TextColor="#1A1C1A" />
+                                                <Label Text="{Binding Notas}" 
+                                                       FontSize="11" 
+                                                       TextColor="#8A7266" 
+                                                       IsVisible="{Binding Notas, Converter={StaticResource StringToBoolConverter}}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </syncfusion:DataGridTemplateColumn.CellTemplate>
+                                </syncfusion:DataGridTemplateColumn>
+                                
+                                <syncfusion:DataGridTextColumn MappingName="Cantidad" 
+                                                              HeaderText="Cant." />
+                                
+                                <syncfusion:DataGridTextColumn MappingName="Subtotal" 
+                                                              HeaderText="Total" 
+                                                              Format="$0.00" />
+                            </syncfusion:SfDataGrid.Columns>
+                        </syncfusion:SfDataGrid>
+                    </VerticalStackLayout>
+
+                    <Border BackgroundColor="#F4F3F1" Margin="20" Padding="20" StrokeShape="RoundRectangle 15" StrokeThickness="0">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Subtotal (sin IVA)" FontSize="13" TextColor="#564338" />
+                                <Label Grid.Column="1" Text="{Binding SubtotalSinIva, StringFormat='${0:F2}'}" FontSize="13" FontAttributes="Bold" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="IVA (16% Incluido)" FontSize="13" TextColor="#564338" />
+                                <Label Grid.Column="1" Text="{Binding Iva, StringFormat='${0:F2}'}" FontSize="13" FontAttributes="Bold" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Tipo de Entrega" FontSize="13" TextColor="#934B19" />
+                                <Label Grid.Column="1" Text="{Binding PedidoActual.TipoEntrega}" FontSize="13" FontAttributes="Bold" TextColor="#934B19" />
+                            </Grid>
+                            <BoxView HeightRequest="1" Color="#DDC1B3" Margin="0,5" />
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Total Pagado" FontSize="18" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding TotalGeneral, StringFormat='${0:F2}'}" FontSize="22" FontAttributes="Bold" TextColor="#934B19" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Footer -->
+                    <VerticalStackLayout Padding="30" Spacing="15" HorizontalOptions="Center">
+                        <Border Padding="15,5" StrokeShape="RoundRectangle 15" StrokeThickness="0" HorizontalOptions="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BackgroundColor" Value="#F4F3F1" />
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding PedidoActual.EstadoString}" Value="Cancelado">
+                                            <Setter Property="BackgroundColor" Value="#FFEBEE" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding PedidoActual.EstadoString}" Value="Entregado">
+                                            <Setter Property="BackgroundColor" Value="#E8F5E9" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding PedidoActual.EstadoString}" Value="Pendiente">
+                                            <Setter Property="BackgroundColor" Value="#FFF8E1" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding PedidoActual.EstadoString}" Value="En Preparación">
+                                            <Setter Property="BackgroundColor" Value="#E3F2FD" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            
+                            <Label Text="{Binding PedidoActual.EstadoString, Converter={StaticResource UpperCaseConverter}}" 
+                                   FontSize="10" FontAttributes="Bold" CharacterSpacing="1">
+                                <Label.Style>
+                                    <Style TargetType="Label">
+                                        <Setter Property="TextColor" Value="#564338" />
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding PedidoActual.EstadoString}" Value="Cancelado">
+                                                <Setter Property="TextColor" Value="#C62828" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding PedidoActual.EstadoString}" Value="Entregado">
+                                                <Setter Property="TextColor" Value="#2E7D32" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding PedidoActual.EstadoString}" Value="Pendiente">
+                                                <Setter Property="TextColor" Value="#F57F17" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding PedidoActual.EstadoString}" Value="En Preparación">
+                                                <Setter Property="TextColor" Value="#1565C0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Label.Style>
+                            </Label>
+                        </Border>
+                        <Label Text="Gracias por ser parte de nuestro ritual matutino. ¡Vuelve pronto!"
+                               FontSize="10" TextColor="#8A7266" HorizontalTextAlignment="Center" MaxLines="2" />
+                    </VerticalStackLayout>
+
+                    <!-- Perforated Edge Effect -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="10" Margin="0,0,0,-8">
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                        <Ellipse WidthRequest="16" HeightRequest="16" Fill="#FAF9F6" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

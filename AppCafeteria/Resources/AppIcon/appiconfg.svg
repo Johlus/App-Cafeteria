@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <!-- Steam -->
+    <path d="M190,120 C190,100 210,100 210,80" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" />
+    <path d="M228,110 C228,90 248,90 248,70" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" />
+    <path d="M266,120 C266,100 286,100 286,80" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" />
+    <!-- Cup -->
+    <path d="M140,150 L316,150 L300,340 C300,370 280,390 250,390 L206,390 C176,390 156,370 156,340 Z" fill="white" />
+    <!-- Handle -->
+    <path d="M316,180 C360,180 370,260 316,260" fill="none" stroke="white" stroke-width="20" stroke-linecap="round" />
+</svg>
