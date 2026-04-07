@@ -1,5 +1,6 @@
 using AppCafeteria.Services;
 using System.Windows.Input;
+using System.Linq;
 
 namespace AppCafeteria.Controllers;
 
@@ -23,29 +24,42 @@ public class ShellController : Microsoft.Maui.Controls.BindableObject
         LogoutCommand = new Command(OnLogout);
         
         // Verificar si el usuario es Admin al iniciar el Shell
-        CheckUserRole();
+        _ = RefreshUserRoleAsync();
     }
 
-    private async void CheckUserRole()
+    public async Task RefreshUserRoleAsync()
     {
         try
         {
             var user = SupabaseService.Client.Auth.CurrentUser;
             if (user != null)
             {
-                // Aquí podrías buscar en tu tabla 'usuarios' si el rol es 'Admin'
-                // Por ahora, si es el correo del desarrollador o admin
-                // var profile = await SupabaseService.Client.From<Models.Usuario>().Where(u => u.Id == user.Id).Get();
-                // IsAdmin = profile.Model?.Rol == "Admin";
+                // Buscamos tu cuenta en la base de datos para extraer el campo "rol"
+                var response = await SupabaseService.Client.From<AppCafeteria.Models.Usuario>()
+                                                           .Where(u => u.Id == user.Id)
+                                                           .Get();
+                var profile = response.Models.FirstOrDefault();
+
+                if (profile != null)
+                {
+                    // Determinar permisos dinámicos según lectura real
+                    IsAdmin = profile.RolString == "Admin";
+                }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error obteniendo rol: {ex.Message}");
+        }
     }
 
     private async void OnLogout()
     {
         try
         {
+            // Cerrar menú lateral por seguridad
+            Shell.Current.FlyoutIsPresented = false;
+
             await SupabaseService.Client.Auth.SignOut();
             await Shell.Current.GoToAsync("//login");
         }

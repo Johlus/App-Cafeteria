@@ -62,16 +62,10 @@ public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObje
         {
             try
             {
-                Debug.WriteLine($"[DEBUG CANCEL] Intentando cancelar pedido {UltimoPedido.Id}");
                 UltimoPedido.Estado = OrderStatus.Cancelado;
-                
-                var response = await SupabaseService.Client.From<Pedido>().Update(UltimoPedido);
-                Debug.WriteLine($"[DEBUG CANCEL] Respuesta de Supabase recibida. Estado final: {UltimoPedido.EstadoString}");
-                
+                await SupabaseService.Client.From<Pedido>().Update(UltimoPedido);
                 await Shell.Current.DisplayAlert("Ritual", "Tu pedido ha sido cancelado.", "OK");
-                
-                // Navegar de regreso al historial para forzar el refresco
-                await Shell.Current.GoToAsync("//ClientHistorialPedidosPage");
+                await Shell.Current.GoToAsync("//ClientHistorial");
             }
             catch (Exception ex)
             {
@@ -81,7 +75,7 @@ public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObje
         }
     }
 
-    private async void CargarDatos()
+    public async void CargarDatos()
     {
         IsBusy = true;
         try
@@ -89,11 +83,9 @@ public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObje
             var user = SupabaseService.Client.Auth.CurrentUser;
             if (user == null) return;
 
-            // 1. Cargar dirección del perfil
             var userResponse = await SupabaseService.Client.From<Usuario>().Where(u => u.Id == user.Id).Get();
             var perfil = userResponse.Models.FirstOrDefault();
             
-            // 2. Cargar último pedido de este usuario
             var response = await SupabaseService.Client
                 .From<Pedido>()
                 .Where(p => p.UsuarioId == user.Id)
@@ -112,17 +104,10 @@ public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObje
         catch (Exception ex)
         {
             Debug.WriteLine($"DEBUG ERROR ESTADO: {ex.Message}");
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                DireccionEntrega = "Error al cargar dirección";
-            });
         }
         finally
         {
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                IsBusy = false;
-            });
+            MainThread.BeginInvokeOnMainThread(() => { IsBusy = false; });
         }
     }
 }

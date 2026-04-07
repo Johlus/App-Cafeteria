@@ -12,80 +12,52 @@
         <controllers:AdminReporteVentasController />
     </ContentPage.BindingContext>
 
-    <ScrollView>
-        <VerticalStackLayout Padding="25" Spacing="25">
+    <Grid Padding="25">
+        <!-- Table Section -->
+        <Border StrokeShape="RoundRectangle 24" StrokeThickness="0" BackgroundColor="White" Padding="10">
+            <Border.Shadow>
+                <Shadow Brush="#904917" Offset="0,15" Radius="30" Opacity="0.05" />
+            </Border.Shadow>
             
-            <!-- Bento Stats Grid -->
-            <Grid ColumnDefinitions="*, *" RowDefinitions="150, 150" ColumnSpacing="15" RowSpacing="15">
-                <!-- Ingresos Totales (Destacada) -->
-                <Border Grid.Row="0" Grid.ColumnSpan="2" StrokeShape="RoundRectangle 24" StrokeThickness="0">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#904917" Offset="0.1" />
-                            <GradientStop Color="#AE602D" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <VerticalStackLayout Padding="30" VerticalOptions="Center">
-                        <Label Text="INGRESOS TOTALES" FontSize="10" FontAttributes="Bold" TextColor="White" Opacity="0.8" CharacterSpacing="1" />
-                        <Label Text="{Binding IngresosTotales, StringFormat='${0:F2}'}" FontSize="36" FontAttributes="Bold" TextColor="White" />
-                        <HorizontalStackLayout Spacing="5" Margin="0,5,0,0">
-                            <Label Text="↑" TextColor="White" FontSize="12" />
-                            <Label Text="+12% desde ayer" TextColor="White" FontSize="12" Opacity="0.9" />
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Órdenes Hoy -->
-                <Border Grid.Row="1" Grid.Column="0" BackgroundColor="White" StrokeShape="RoundRectangle 24" Padding="25" StrokeThickness="0">
-                    <Border.Shadow>
-                        <Shadow Brush="#904917" Offset="0,10" Radius="20" Opacity="0.05" />
-                    </Border.Shadow>
-                    <VerticalStackLayout Spacing="10" VerticalOptions="Center">
-                        <Label Text="ÓRDENES HOY" FontSize="10" FontAttributes="Bold" TextColor="#564338" CharacterSpacing="1" />
-                        <Label Text="{Binding OrdenesHoy}" FontSize="32" FontAttributes="Bold" TextColor="#1A1C1A" />
-                        <BoxView HeightRequest="4" BackgroundColor="#FD876F" CornerRadius="2" Margin="0,5,0,0" />
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Estado Sistema -->
-                <Border Grid.Row="1" Grid.Column="1" BackgroundColor="#F4F3F1" StrokeShape="RoundRectangle 24" Padding="25" StrokeThickness="0">
-                    <VerticalStackLayout Spacing="10" VerticalOptions="Center">
-                        <Label Text="ESTADO SISTEMA" FontSize="10" FontAttributes="Bold" TextColor="#564338" CharacterSpacing="1" />
-                        <HorizontalStackLayout Spacing="8">
-                            <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" BackgroundColor="#22C55E" VerticalOptions="Center" />
-                            <Label Text="Operativo" FontSize="18" FontAttributes="Bold" TextColor="#1A1C1A" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                        <Label Text="Última sincronización: hace 2 mins" FontSize="9" TextColor="#8A7266" />
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
-
-            <!-- Table Section -->
-            <Border StrokeShape="RoundRectangle 24" StrokeThickness="0" BackgroundColor="White" Padding="10">
-                <Border.Shadow>
-                    <Shadow Brush="#904917" Offset="0,15" Radius="30" Opacity="0.05" />
-                </Border.Shadow>
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Historial de Ventas" FontSize="20" FontAttributes="Bold" TextColor="#904917" Margin="15,10" />
+            <Grid RowDefinitions="Auto, *">
+                <Label Grid.Row="0" Text="Historial de Ventas" FontSize="20" FontAttributes="Bold" TextColor="#904917" Margin="15,10" />
+                
+                <syncfusion:SfDataGrid Grid.Row="1"
+                                       x:Name="reportGrid"
+                                       ItemsSource="{Binding ReportePedidos}"
+                                       ColumnWidthMode="Auto"
+                                       HeaderRowHeight="60"
+                                       RowHeight="65"
+                                       SelectionMode="Single"
+                                       AutoGenerateColumnsMode="None">
                     
-                    <syncfusion:SfDataGrid x:Name="reportGrid"
-                                           ItemsSource="{Binding ReportePedidos}"
-                                           ColumnWidthMode="Fill"
-                                           HeaderRowHeight="60"
-                                           RowHeight="65"
-                                           SelectionMode="Single">
-                        
-                        <syncfusion:SfDataGrid.Columns>
-                            <syncfusion:DataGridTextColumn MappingName="Fecha" HeaderText="Fecha" Format="dd MMM, HH:mm" />
-                            <syncfusion:DataGridTextColumn MappingName="UsuarioId" HeaderText="Cliente" />
-                            <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="No. Orden" />
-                            <syncfusion:DataGridTextColumn MappingName="EstadoTexto" HeaderText="Estado" />
-                            <syncfusion:DataGridTextColumn MappingName="Total" HeaderText="Total" Format="$0.00" />
-                        </syncfusion:SfDataGrid.Columns>
-                    </syncfusion:SfDataGrid>
-                </VerticalStackLayout>
-            </Border>
+                    <syncfusion:SfDataGrid.Columns>
+                        <syncfusion:DataGridTextColumn MappingName="Fecha" HeaderText="Fecha" Format="dd MMM, HH:mm" />
+                        <syncfusion:DataGridTextColumn MappingName="ClienteNombre" HeaderText="Cliente" />
+                        <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="No. Orden" />
+                        <syncfusion:DataGridTextColumn MappingName="EstadoTexto" HeaderText="Estado" />
+                        <syncfusion:DataGridTextColumn MappingName="Total" HeaderText="Total" Format="$0.00" />
 
-        </VerticalStackLayout>
-    </ScrollView>
+                        <syncfusion:DataGridTemplateColumn HeaderText="Detalle">
+                            <syncfusion:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="models:Pedido">
+                                    <Button Text="➔" 
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type controllers:AdminReporteVentasController}}, Path=VerDetalleCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#934B19"
+                                            TextColor="White"
+                                            HeightRequest="30"
+                                            WidthRequest="30"
+                                            CornerRadius="15"
+                                            VerticalOptions="Center"
+                                            HorizontalOptions="Center"
+                                            Padding="0" />
+                                </DataTemplate>
+                            </syncfusion:DataGridTemplateColumn.CellTemplate>
+                        </syncfusion:DataGridTemplateColumn>
+                    </syncfusion:SfDataGrid.Columns>
+                </syncfusion:SfDataGrid>
+            </Grid>
+        </Border>
+    </Grid>
 </ContentPage>

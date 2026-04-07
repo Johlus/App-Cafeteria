@@ -9,6 +9,9 @@ public partial class App : Application
 	{
 		InitializeComponent();
 
+		// Forzar Modo Claro
+		Application.Current.UserAppTheme = AppTheme.Light;
+
 		InitializeSupabase();
 	}
 
@@ -38,9 +41,17 @@ public partial class App : Application
 					// Login exitoso, ir al menú principal si estamos en la página de login
 					await MainThread.InvokeOnMainThreadAsync(async () => 
 					{
-						if (Shell.Current.CurrentPage is Views.LoginPage)
+                        // IMPORTANTE: Refrescar el ShellController para que reconozca el nuevo rol
+                        if (Shell.Current?.BindingContext is Controllers.ShellController shellController)
+                        {
+                            await shellController.RefreshUserRoleAsync();
+                        }
+
+						if (Shell.Current?.CurrentPage is Views.LoginPage)
 						{
-							await Shell.Current.GoToAsync("//ClientMenu");
+                            // Navegar según el rol
+                            var isAdmin = AuthService.Instance.UsuarioActual?.RolString == "Admin";
+							await Shell.Current.GoToAsync(isAdmin ? "//AdminMenu" : "//ClientMenu");
 						}
 					});
 				}
@@ -54,6 +65,15 @@ public partial class App : Application
 			if (SupabaseService.Client.Auth.CurrentUser != null)
 			{
 				await AuthService.Instance.SincronizarUsuarioAsync();
+                
+                // También refrescar el rol inicial
+                await MainThread.InvokeOnMainThreadAsync(async () => 
+                {
+                    if (Shell.Current?.BindingContext is Controllers.ShellController shellController)
+                    {
+                        await shellController.RefreshUserRoleAsync();
+                    }
+                });
 			}
 		}
 		catch (Exception ex)

@@ -2,6 +2,7 @@ using Postgrest.Attributes;
 using Postgrest.Models;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace AppCafeteria.Models;
 
@@ -32,6 +33,9 @@ public class Producto : BaseModel, INotifyPropertyChanged
 
     // Propiedades para la UI (no mapeadas a DB)
     private int _cantidad = 1;
+    
+    [JsonIgnore]
+    [Newtonsoft.Json.JsonIgnore]
     public int Cantidad
     {
         get => _cantidad;
@@ -39,6 +43,9 @@ public class Producto : BaseModel, INotifyPropertyChanged
     }
 
     private string _notas = string.Empty;
+    
+    [JsonIgnore]
+    [Newtonsoft.Json.JsonIgnore]
     public string Notas
     {
         get => _notas;

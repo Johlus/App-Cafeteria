@@ -4,8 +4,12 @@ using Android.Content.PM;
 using Android.OS;
 using AppCafeteria.Services;
 
+// Permisos declarados mediante atributos para evitar errores de validación XML
 [assembly: UsesPermission(Android.Manifest.Permission.Internet)]
 [assembly: UsesPermission(Android.Manifest.Permission.AccessNetworkState)]
+[assembly: UsesPermission(Android.Manifest.Permission.Vibrate)]
+[assembly: UsesPermission(Android.Manifest.Permission.ReceiveBootCompleted)]
+[assembly: UsesPermission("android.permission.POST_NOTIFICATIONS")]
 
 namespace AppCafeteria;
 
@@ -24,16 +28,12 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        
-        // Manejar el caso donde la app se abre por primera vez con el link
         ProcessIntent(Intent);
     }
 
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
-        
-        // Manejar el caso donde la app ya estaba abierta y vuelve del navegador
         ProcessIntent(intent);
     }
 
@@ -42,11 +42,9 @@ public class MainActivity : MauiAppCompatActivity
         var uri = intent?.Data;
         if (uri != null)
         {
-            // En versiones recientes de Supabase, usamos este método para procesar la vuelta del navegador
             var uriString = uri.ToString();
             Task.Run(async () => {
                 try {
-                    // Inicializar la sesión con la URL recibida
                     await SupabaseService.Client.Auth.GetSessionFromUrl(new Uri(uriString));
                 } catch (Exception ex) {
                     System.Diagnostics.Debug.WriteLine($"DEBUG ERROR AUTH: {ex.Message}");

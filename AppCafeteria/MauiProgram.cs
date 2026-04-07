@@ -20,6 +20,9 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
+        // REACTIVAR MOTOR DE NOTIFICACIONES (FORMA BLINDADA)
+        Plugin.LocalNotification.LocalNotificationExtensions.UseLocalNotification(builder);
+
 #if DEBUG
 		builder.Logging.AddDebug();
 #endif

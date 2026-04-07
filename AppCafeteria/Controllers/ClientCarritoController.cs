@@ -12,6 +12,9 @@ public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
     public decimal Subtotal => CartService.Instance.Subtotal;
     public decimal Total => CartService.Instance.Total;
 
+    public decimal SubtotalBase => Math.Round(Total / 1.16m, 2);
+    public decimal Iva => Math.Round(Total - SubtotalBase, 2);
+
     private string _metodoEntrega = "Comer aquí";
     public string MetodoEntrega
     {
@@ -54,6 +57,8 @@ public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
     {
         OnPropertyChanged(nameof(Subtotal));
         OnPropertyChanged(nameof(Total));
+        OnPropertyChanged(nameof(SubtotalBase));
+        OnPropertyChanged(nameof(Iva));
     }
 
     private void OnAumentarCantidad(DetallePedido detalle)
@@ -62,18 +67,27 @@ public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
         ActualizarTotales();
     }
 
-    private void OnReducirCantidad(DetallePedido detalle)
+    private async void OnReducirCantidad(DetallePedido detalle)
     {
         if (detalle.Cantidad > 1)
         {
             detalle.Cantidad--;
             ActualizarTotales();
         }
+        else if (detalle.Cantidad == 1)
+        {
+            // Reducir a cero manda llamar a la rutina principal de eliminar
+            OnRemoveItem(detalle);
+        }
     }
 
-    private void OnRemoveItem(DetallePedido detalle)
+    private async void OnRemoveItem(DetallePedido detalle)
     {
-        CartService.Instance.QuitarDetalle(detalle);
+        bool confirm = await Shell.Current.DisplayAlert("Eliminar Producto", "¿Estás seguro que deseas eliminar este producto del carrito?", "Sí, eliminar", "Conservar");
+        if (confirm)
+        {
+            CartService.Instance.QuitarDetalle(detalle);
+        }
     }
 
     private async void OnRealizarPedido()
@@ -104,6 +118,18 @@ public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
             if (!syncOk)
             {
                 throw new Exception("No pudimos vincular tu perfil de Google con nuestra base de datos. Por favor, revisa tu conexión.");
+            }
+
+            // --- NUEVA VALIDACIÓN: Teléfono y Dirección Obligatorios ---
+            var usuarioLocal = AuthService.Instance.UsuarioActual;
+            if (usuarioLocal == null || string.IsNullOrWhiteSpace(usuarioLocal.Telefono) || string.IsNullOrWhiteSpace(usuarioLocal.Direccion))
+            {
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    await Shell.Current.DisplayAlert("Perfil Incompleto", "Para realizar un pedido, primero debes establecer tu teléfono y dirección en tu perfil.", "Ir al Perfil");
+                    await Shell.Current.GoToAsync("//ClientPerfil");
+                });
+                return;
             }
             // ------------------------------------------------------------------------
 

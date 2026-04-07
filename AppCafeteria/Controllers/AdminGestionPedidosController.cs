@@ -7,28 +7,54 @@ namespace AppCafeteria.Controllers;
 
 public class AdminGestionPedidosController : Microsoft.Maui.Controls.BindableObject
 {
+    private List<Pedido> _pedidosBase = new();
     public ObservableCollection<Pedido> PedidosActivos { get; set; } = new();
-    
+
+    private Color _colorTodos = Colors.White;
+    public Color ColorTodos { get => _colorTodos; set { _colorTodos = value; OnPropertyChanged(); } }
+
+    private Color _colorPendientes = Colors.Transparent;
+    public Color ColorPendientes { get => _colorPendientes; set { _colorPendientes = value; OnPropertyChanged(); } }
+
+    private Color _colorProceso = Colors.Transparent;
+    public Color ColorProceso { get => _colorProceso; set { _colorProceso = value; OnPropertyChanged(); } }
+
     public ICommand UpdateStatusCommand { get; }
     public ICommand VerDetalleCommand { get; }
+    public ICommand FilterCommand { get; }
 
     public AdminGestionPedidosController()
     {
         CargarPedidos();
         UpdateStatusCommand = new Command<Pedido>(OnUpdateStatus);
         VerDetalleCommand = new Command<Pedido>(OnVerDetalle);
+        FilterCommand = new Command<string>(OnFilter);
     }
 
     public async void CargarPedidos()
     {
         try
         {
+            // Cargar usuarios primero para el mapeo
+            var usuariosResponse = await AppCafeteria.Services.SupabaseService.Client
+                .From<Usuario>()
+                .Get();
+            var usuarios = usuariosResponse.Models;
+
             var response = await AppCafeteria.Services.SupabaseService.Client
                 .From<Pedido>()
                 .Order("fecha", Postgrest.Constants.Ordering.Descending)
                 .Get();
 
             var results = response.Models;
+            
+            // Mapear nombres
+            foreach (var p in results)
+            {
+                p.ClienteNombre = usuarios.FirstOrDefault(u => u.Id == p.UsuarioId)?.Nombre ?? "Invitado";
+            }
+
+            _pedidosBase = results.ToList();
             Debug.WriteLine($"[DEBUG ADMIN] Pedidos Totales cargados: {results.Count}");
 
             await MainThread.InvokeOnMainThreadAsync(() =>
@@ -43,6 +69,27 @@ public class AdminGestionPedidosController : Microsoft.Maui.Controls.BindableObj
         catch (Exception ex)
         {
             Debug.WriteLine($"[DEBUG ADMIN ERROR] Error al cargar pedidos: {ex.Message}");
+        }
+    }
+
+    private void OnFilter(string categoria)
+    {
+        // Actualizar Colores
+        ColorTodos = categoria == "Todos" ? Colors.White : Colors.Transparent;
+        ColorPendientes = categoria == "Pendientes" ? Colors.White : Colors.Transparent;
+        ColorProceso = categoria == "En Proceso" ? Colors.White : Colors.Transparent;
+
+        PedidosActivos.Clear();
+        IEnumerable<Pedido> filtrados = categoria switch
+        {
+            "Pendientes" => _pedidosBase.Where(p => p.EstadoString == "Pendiente"),
+            "En Proceso" => _pedidosBase.Where(p => p.EstadoString == "En Preparación" || p.EstadoString == "En Entrega"),
+            _ => _pedidosBase // "Todos"
+        };
+
+        foreach (var p in filtrados)
+        {
+            PedidosActivos.Add(p);
         }
     }
 
@@ -82,12 +129,8 @@ public class AdminGestionPedidosController : Microsoft.Maui.Controls.BindableObj
                 await AppCafeteria.Services.SupabaseService.Client.From<Pedido>().Update(pedido);
                 Debug.WriteLine($"[DEBUG ADMIN] Actualización exitosa en Supabase.");
 
-                // Refrescar la lista local
-                var index = PedidosActivos.IndexOf(pedido);
-                if (index != -1)
-                {
-                    PedidosActivos[index] = pedido;
-                }
+                // Refrescar la lista completa desde el servidor para sincronizar
+                CargarPedidos();
             }
             catch (Exception ex)
             {
@@ -100,6 +143,6 @@ public class AdminGestionPedidosController : Microsoft.Maui.Controls.BindableObj
     private async void OnVerDetalle(Pedido pedido)
     {
         if (pedido == null) return;
-        await Shell.Current.GoToAsync($"//DetalleTicket?id={pedido.Id}");
+        await Shell.Current.GoToAsync($"DetalleTicketPage?id={pedido.Id}");
     }
 }

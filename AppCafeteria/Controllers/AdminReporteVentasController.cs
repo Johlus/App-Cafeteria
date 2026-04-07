@@ -1,5 +1,9 @@
 using AppCafeteria.Models;
+using AppCafeteria.Services;
 using System.Collections.ObjectModel;
+using System.Linq;
+using System.Windows.Input;
+using System.Threading.Tasks;
 
 namespace AppCafeteria.Controllers;
 
@@ -21,19 +25,61 @@ public class AdminReporteVentasController : Microsoft.Maui.Controls.BindableObje
         set { _ordenesHoy = value; OnPropertyChanged(); }
     }
 
+    public ICommand VerDetalleCommand { get; }
+
     public AdminReporteVentasController()
     {
-        LoadReportData();
+        _ = LoadReportDataAsync();
+        VerDetalleCommand = new Command<Pedido>(OnVerDetalle);
     }
 
-    private void LoadReportData()
+    private async void OnVerDetalle(Pedido pedido)
     {
-        IngresosTotales = 12480.00m;
-        OrdenesHoy = 42;
+        if (pedido == null) return;
+        await Shell.Current.GoToAsync($"DetalleTicketPage?id={pedido.Id}");
+    }
 
-        ReportePedidos.Add(new Pedido { Id = "MR-9281", UsuarioId = "Julian Prieto", Fecha = new DateTime(2023, 5, 24, 9, 15, 0), Estado = OrderStatus.Entregado, Total = 18.50m });
-        ReportePedidos.Add(new Pedido { Id = "MR-9280", UsuarioId = "Maria Lopez", Fecha = new DateTime(2023, 5, 24, 8, 42, 0), Estado = OrderStatus.Entregado, Total = 24.00m });
-        ReportePedidos.Add(new Pedido { Id = "MR-9279", UsuarioId = "Ricardo Castro", Fecha = new DateTime(2023, 5, 24, 8, 30, 0), Estado = OrderStatus.Cancelado, Total = 12.25m });
-        ReportePedidos.Add(new Pedido { Id = "MR-9278", UsuarioId = "Sofia Mendez", Fecha = new DateTime(2023, 5, 24, 8, 12, 0), Estado = OrderStatus.Entregado, Total = 9.50m });
+    private async Task LoadReportDataAsync()
+    {
+        try
+        {
+            await Task.Run(async () => 
+            {
+                // Cargar usuarios para mapeo
+                var usuariosResponse = await SupabaseService.Client.From<Usuario>().Get();
+                var usuarios = usuariosResponse.Models;
+
+                var response = await SupabaseService.Client.From<Pedido>()
+                    .Order("fecha", Postgrest.Constants.Ordering.Descending)
+                    .Get();
+                
+                var pedidos = response.Models;
+
+                // Mapear nombres
+                foreach (var p in pedidos)
+                {
+                    p.ClienteNombre = usuarios.FirstOrDefault(u => u.Id == p.UsuarioId)?.Nombre ?? "Invitado";
+                }
+
+                var hoyCount = pedidos.Count(p => p.Fecha.Date == DateTime.Today);
+                var ingresos = pedidos.Where(p => p.EstadoString != "Cancelado").Sum(p => p.Total);
+
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    ReportePedidos.Clear();
+                    foreach (var p in pedidos)
+                    {
+                        ReportePedidos.Add(p);
+                    }
+
+                    OrdenesHoy = hoyCount;
+                    IngresosTotales = ingresos;
+                });
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error cargando reporte: {ex.Message}");
+        }
     }
 }

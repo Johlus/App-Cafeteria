@@ -91,21 +91,24 @@
                                 </HorizontalStackLayout>
                             </VerticalStackLayout>
 
-                            <VerticalStackLayout Grid.Column="2" VerticalOptions="End" HorizontalOptions="End">
-                                <Button Command="{Binding Source={RelativeSource AncestorType={x:Type controllers:ClientCarritoController}}, Path=RemoveItemCommand}"
+                            <Grid Grid.Column="2" RowDefinitions="Auto, *, Auto">
+                                <Button Grid.Row="0"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type controllers:ClientCarritoController}}, Path=RemoveItemCommand}"
                                         CommandParameter="{Binding .}"
-                                        Text="X" 
+                                        Text="X"
                                         TextColor="#BA1A1A"
                                         BackgroundColor="Transparent"
+                                        FontAttributes="Bold"
+                                        Padding="15,5"
                                         HorizontalOptions="End"
-                                        Margin="0,-40,0,0"/>
-                                <Label Text="Subtotal" FontSize="10" TextColor="#564338" HorizontalOptions="End" />
-                                <Label Text="{Binding Subtotal, StringFormat='${0:F2}'}"
-                                       FontSize="20"
-                                       FontAttributes="Bold"
-                                       TextColor="#934B19" />
-                            </VerticalStackLayout>
-                        </Grid>
+                                        VerticalOptions="Start"/>
+
+                                <VerticalStackLayout Grid.Row="2" VerticalOptions="End" HorizontalOptions="End">
+                                    <Label Text="Subtotal" FontSize="10" TextColor="#564338" HorizontalOptions="End" />
+                                    <Label Text="{Binding Subtotal, StringFormat='${0:F2}'}"
+                                           FontSize="20" FontAttributes="Bold" TextColor="#934B19" HorizontalOptions="End" />
+                                </VerticalStackLayout>
+                            </Grid>                        </Grid>
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
@@ -140,8 +143,12 @@
                         <VerticalStackLayout Spacing="10">
                             <Label Text="Resumen del Pedido" FontSize="18" FontAttributes="Bold" />
                             <Grid ColumnDefinitions="*, Auto">
-                                <Label Text="Productos" TextColor="#564338" />
-                                <Label Grid.Column="1" Text="{Binding Subtotal, StringFormat='${0:F2}'}" FontAttributes="Bold" />
+                                <Label Text="Subtotal (Base)" TextColor="#564338" />
+                                <Label Grid.Column="1" Text="{Binding SubtotalBase, StringFormat='${0:F2}'}" FontAttributes="Bold" />       
+                            </Grid>
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="IVA (16%)" TextColor="#564338" />
+                                <Label Grid.Column="1" Text="{Binding Iva, StringFormat='${0:F2}'}" FontAttributes="Bold" />
                             </Grid>
                             <Grid ColumnDefinitions="*, Auto">
                                 <Label Text="Servicio Ritual" TextColor="#564338" />

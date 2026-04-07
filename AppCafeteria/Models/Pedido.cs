@@ -41,6 +41,9 @@ public class Pedido : BaseModel
     public decimal Iva { get; set; }
 
     [JsonIgnore]
+    public string ClienteNombre { get; set; } = "Invitado";
+
+    [JsonIgnore]
     public OrderStatus Estado
     {
         get => EstadoString switch

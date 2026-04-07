@@ -1,6 +1,8 @@
 using AppCafeteria.Models;
+using AppCafeteria.Services;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using System.Linq;
 
 namespace AppCafeteria.Controllers;
 
@@ -14,32 +16,32 @@ public class AdminMenuController : Microsoft.Maui.Controls.BindableObject
 
     public AdminMenuController()
     {
-        LoadInventory();
+        _ = LoadInventoryAsync();
         AddProductCommand = new Command(OnAddProduct);
         EditProductCommand = new Command<Producto>(OnEditProduct);
         DeleteProductCommand = new Command<Producto>(OnDeleteProduct);
     }
 
-    private void LoadInventory()
+    public async Task LoadInventoryAsync()
     {
-        Productos.Add(new Producto 
-        { 
-            Id = "1", 
-            Nombre = "Artisanal Avocado Toast", 
-            Descripcion = "Freshly smashed Hass avocados on toasted sourdough, topped with organic poached eggs.", 
-            Precio = 14.50m, 
-            ImagenUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuBLGCQlVaFFm0977UUcIx2Mba4AlzrcPeoLT0xUVv6VypUb8cI0e2INagmorn9fVAkxTKg9poKmFpzduvs43AeQpo2k11yvoa5F32QDjRGREaEJNxV_wZDUsdGd_Kos46OE5kUglmShjl85TboN3_1BrsadYfP4NNytjwTMYG-YpbXrWU2eDOLZVueV0vnDZ9dd8abP_i2vK2fqlV7A11pfC5yeJdtvM-tIb_XNvW0BR0mk6qaJxjh1l2BY5mTCalt-BNo9auaOcSI",
-            IsDisponible = true
-        });
-        Productos.Add(new Producto 
-        { 
-            Id = "2", 
-            Nombre = "Smoked Salmon Bagel", 
-            Descripcion = "Hand-rolled everything bagel with Atlantic smoked salmon and whipped cream cheese.", 
-            Precio = 16.00m, 
-            ImagenUrl = "https://lh3.googleusercontent.com/aida-public/AB6AXuDA_M3Ppy5YgTNI5khWugtSWZwkm-Ug9XrsyI0h0gHsx1ccrQ8atmfJY0RM0l5rjpmJqYwz867Cfx0dxWRpYOHLBbgSo-q9JSx8e0tEJgmIoc_aBtOpY2PVHVyCrNsI6YgaV-Xjbh7N-A0OrTs50W3jY5PAY-c4En5kEB0QKd8gHJ94r4SLfCx7u6NbcYMuDIOIyGbcaCxQcCgvNuWjOtkR-_4YaMq86CQu_Mxb41Ynkb1ifa1r9z_WVAPG_GLPFq1w8w2TuwABAVk",
-            IsDisponible = false
-        });
+        try
+        {
+            var response = await SupabaseService.Client.From<Producto>().Get();
+            var list = response.Models;
+
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                Productos.Clear();
+                foreach (var item in list)
+                {
+                    Productos.Add(item);
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error cargando inventario: {ex.Message}");
+        }
     }
 
     private async void OnAddProduct()
@@ -59,7 +61,15 @@ public class AdminMenuController : Microsoft.Maui.Controls.BindableObject
         bool confirm = await App.Current.MainPage.DisplayAlert("Eliminar", $"¿Estás seguro de eliminar {producto.Nombre}?", "Eliminar", "Cancelar");
         if (confirm)
         {
-            Productos.Remove(producto);
+            try
+            {
+                await SupabaseService.Client.From<Producto>().Where(p => p.Id == producto.Id).Delete();
+                Productos.Remove(producto);
+            }
+            catch (Exception ex)
+            {
+                await App.Current.MainPage.DisplayAlert("Error", $"No se pudo eliminar el producto: {ex.Message}", "OK");
+            }
         }
     }
 }

@@ -41,7 +41,6 @@ public class ClientMenuController : Microsoft.Maui.Controls.BindableObject
         {
             var response = await SupabaseService.Client
                 .From<Producto>()
-                .Where(p => p.IsDisponible == true)
                 .Get();
 
             Productos.Clear();

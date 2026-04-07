@@ -23,9 +23,9 @@
         <!-- Filters -->
         <Border Grid.Row="1" BackgroundColor="#F4F3F1" Margin="25,0" Padding="5" StrokeShape="RoundRectangle 15" StrokeThickness="0">
             <Grid ColumnDefinitions="*, *, *">
-                <Button Grid.Column="0" Text="Todos" BackgroundColor="White" TextColor="#934B19" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
-                <Button Grid.Column="1" Text="Pendientes" BackgroundColor="Transparent" TextColor="#564338" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
-                <Button Grid.Column="2" Text="En Proceso" BackgroundColor="Transparent" TextColor="#564338" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
+                <Button Grid.Column="0" Text="Todos" Command="{Binding FilterCommand}" CommandParameter="Todos" BackgroundColor="{Binding ColorTodos}" TextColor="#564338" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
+                <Button Grid.Column="1" Text="Pendientes" Command="{Binding FilterCommand}" CommandParameter="Pendientes" BackgroundColor="{Binding ColorPendientes}" TextColor="#564338" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
+                <Button Grid.Column="2" Text="En Proceso" Command="{Binding FilterCommand}" CommandParameter="En Proceso" BackgroundColor="{Binding ColorProceso}" TextColor="#564338" CornerRadius="12" FontAttributes="Bold" Padding="0"/>
             </Grid>
         </Border>
 
@@ -43,8 +43,8 @@
                                    AutoGenerateColumnsMode="None">
                 
                 <syncfusion:SfDataGrid.Columns>
-                    <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="ID" />
-                    <syncfusion:DataGridTextColumn MappingName="UsuarioId" HeaderText="Cliente" />
+                    <syncfusion:DataGridTextColumn MappingName="Id" HeaderText="ID" Width="80" />
+                    <syncfusion:DataGridTextColumn MappingName="ClienteNombre" HeaderText="Cliente" />
                     <syncfusion:DataGridTextColumn MappingName="EstadoTexto" HeaderText="Estado" />
                     
                     <syncfusion:DataGridTemplateColumn HeaderText="Acción">
@@ -60,7 +60,16 @@
                                         CornerRadius="17"
                                         VerticalOptions="Center"
                                         HorizontalOptions="Center"
-                                        Padding="0" />
+                                        Padding="0">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding EstadoString}" Value="Entregado">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding EstadoString}" Value="Cancelado">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
                             </DataTemplate>
                         </syncfusion:DataGridTemplateColumn.CellTemplate>
                     </syncfusion:DataGridTemplateColumn>

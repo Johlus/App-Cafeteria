@@ -3,7 +3,7 @@ using System.Windows.Input;
 
 namespace AppCafeteria.Controllers;
 
-[QueryProperty(nameof(OrderId), "Id")]
+[QueryProperty(nameof(OrderId), "id")]
 public class DetalleTicketController : Microsoft.Maui.Controls.BindableObject
 {
     private Pedido _pedidoActual;
@@ -18,6 +18,7 @@ public class DetalleTicketController : Microsoft.Maui.Controls.BindableObject
             OnPropertyChanged(nameof(Iva));
             OnPropertyChanged(nameof(SubtotalSinIva));
             OnPropertyChanged(nameof(TotalGeneral));
+            OnPropertyChanged(nameof(GridHeight));
         }
     }
 
@@ -44,6 +45,8 @@ public class DetalleTicketController : Microsoft.Maui.Controls.BindableObject
     public decimal Iva => PedidoActual?.Iva ?? 0;
     public decimal SubtotalSinIva => (PedidoActual?.Total ?? 0) - (PedidoActual?.Iva ?? 0);
     public decimal TotalGeneral => PedidoActual?.Total ?? 0;
+
+    public double GridHeight => 50 + ((PedidoActual?.Detalles?.Count ?? 0) * 100);
 
     public ICommand PrintCommand { get; }
     public ICommand ShareCommand { get; }
@@ -107,6 +110,7 @@ public class DetalleTicketController : Microsoft.Maui.Controls.BindableObject
                         OnPropertyChanged(nameof(Iva));
                         OnPropertyChanged(nameof(SubtotalSinIva));
                         OnPropertyChanged(nameof(TotalGeneral));
+                        OnPropertyChanged(nameof(GridHeight));
                     });
                 }
             }

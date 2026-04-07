@@ -57,7 +57,8 @@
                                                ColumnWidthMode="Fill"
                                                HeaderRowHeight="50"
                                                AutoGenerateColumnsMode="None"
-                                               RowHeight="60"
+                                               RowHeight="100"
+                                               HeightRequest="{Binding GridHeight}"
                                                Margin="0, 15, 0, 0">
                             <syncfusion:SfDataGrid.Columns>
                                 <syncfusion:DataGridTemplateColumn HeaderText="Producto">
@@ -77,12 +78,16 @@
                                     </syncfusion:DataGridTemplateColumn.CellTemplate>
                                 </syncfusion:DataGridTemplateColumn>
                                 
-                                <syncfusion:DataGridTextColumn MappingName="Cantidad" 
-                                                              HeaderText="Cant." />
-                                
+                                <syncfusion:DataGridTextColumn MappingName="Cantidad"
+                                                               HeaderText="Cant." />
+
+                                <syncfusion:DataGridTextColumn MappingName="PrecioUnitario"
+                                                               HeaderText="P. Unit"
+                                                               Format="$0.00" />
+
                                 <syncfusion:DataGridTextColumn MappingName="Subtotal" 
-                                                              HeaderText="Total" 
-                                                              Format="$0.00" />
+                                                               HeaderText="Total" 
+                                                               Format="$0.00" />
                             </syncfusion:SfDataGrid.Columns>
                         </syncfusion:SfDataGrid>
                     </VerticalStackLayout>

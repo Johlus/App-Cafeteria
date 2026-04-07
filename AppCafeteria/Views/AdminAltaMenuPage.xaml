@@ -22,10 +22,10 @@
             </VerticalStackLayout>
 
             <!-- Main Form -->
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="30">
+            <VerticalStackLayout Spacing="30">
                 
                 <!-- Left Column: Fields -->
-                <VerticalStackLayout Grid.Column="0" Spacing="20">
+                <VerticalStackLayout Spacing="20">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="NOMBRE DEL PLATILLO" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
                         <Border StrokeShape="RoundRectangle 15" BackgroundColor="#F4F3F1" Padding="15,5" StrokeThickness="0">
@@ -52,11 +52,14 @@
                 </VerticalStackLayout>
 
                 <!-- Right Column: Image and Stock -->
-                <VerticalStackLayout Grid.Column="1" Spacing="20">
+                <VerticalStackLayout Spacing="20">
                     <Label Text="FOTOGRAFÍA" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
                     <Border StrokeShape="RoundRectangle 24" BackgroundColor="#F4F3F1" HeightRequest="200" StrokeThickness="2" StrokeDashArray="4,2" Stroke="#DDC1B3">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding PickImageCommand}"/>
+                        </Border.GestureRecognizers>
                         <Grid>
-                            <Image Source="https://lh3.googleusercontent.com/aida-public/AB6AXuAZS7FJ-5mfPA4cQbSkUOmWLilmLgtTgLrYM0C9KwKu5RGQvUuDYhVTjlJ3ZdU2M6sGSlgKWFI7VNR07UlOxRPrqfohTu7aGVxZBlo9OAIBwq8R70iTBed2PYNZWFm8aL5Qerz6WycuuCNW-cINjUPuKIBCoLzkCkonk6_IryKRwlyz1UuZkg2Uo7QNu_bgd7pu4ifjVjBKSHKfBC1LH60tu2Tak9JdO2cYG1EKnTYoROmQe1V4DzitrBZ64rNG_KzDnLi2WuNlV6w" 
+                            <Image Source="{Binding ImagenVisible}" 
                                    Aspect="AspectFill" Opacity="0.3" />
                             <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
                                 <Label Text="📷" FontSize="30" HorizontalOptions="Center" />
@@ -65,7 +68,7 @@
                         </Grid>
                     </Border>
 
-                    <VerticalStackLayout Spacing="8">
+                    <VerticalStackLayout Spacing="8" IsVisible="False">
                         <Label Text="CANTIDAD EN STOCK" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
                         <Border StrokeShape="RoundRectangle 15" BackgroundColor="White" Padding="10" StrokeThickness="1" Stroke="#DDC1B3">
                             <Grid ColumnDefinitions="Auto, *, Auto">
@@ -75,24 +78,89 @@
                             </Grid>
                         </Border>
                     </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="ESTADO DEL PLATILLO" FontSize="10" FontAttributes="Bold" TextColor="#564338" />
+                        <Border BackgroundColor="#F4F3F1" Padding="5" StrokeShape="RoundRectangle 15" StrokeThickness="0">
+                            <Grid ColumnDefinitions="*, *">
+                                <!-- Disponible -->
+                                <Border Grid.Column="0" Padding="10" StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ToggleDisponibilidadCommand}" CommandParameter="{x:Boolean True}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding ProductoActual.IsDisponible}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="#934B19" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Label Text="Disponible" HorizontalOptions="Center" FontAttributes="Bold">
+                                        <Label.Style>
+                                            <Style TargetType="Label">
+                                                <Setter Property="TextColor" Value="#8A7266" />
+                                                <Style.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding ProductoActual.IsDisponible}" Value="True">
+                                                        <Setter Property="TextColor" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Label.Style>
+                                    </Label>
+                                </Border>
+
+                                <!-- Agotado -->
+                                <Border Grid.Column="1" Padding="10" StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ToggleDisponibilidadCommand}" CommandParameter="{x:Boolean False}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding ProductoActual.IsDisponible}" Value="False">
+                                                    <Setter Property="BackgroundColor" Value="#C62828" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Label Text="Agotado" HorizontalOptions="Center" FontAttributes="Bold">
+                                        <Label.Style>
+                                            <Style TargetType="Label">
+                                                <Setter Property="TextColor" Value="#8A7266" />
+                                                <Style.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding ProductoActual.IsDisponible}" Value="False">
+                                                        <Setter Property="TextColor" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Label.Style>
+                                    </Label>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
-            </Grid>
+            </VerticalStackLayout>
 
             <!-- Final Actions -->
-            <HorizontalStackLayout Spacing="15" HorizontalOptions="End" Margin="0,20,0,0">
-                <Button Text="Descartar" 
+            <Grid ColumnDefinitions="*, 2*" ColumnSpacing="15" Margin="0,20,0,0">
+                <Button Grid.Column="0"
+                        Text="Descartar" 
                         Command="{Binding CancelCommand}"
                         BackgroundColor="#E3E2E0" 
                         TextColor="#564338" 
                         FontAttributes="Bold" 
-                        WidthRequest="150" 
                         HeightRequest="55" 
                         CornerRadius="15" />
-                <Button Text="Guardar Platillo" 
+                <Button Grid.Column="1"
+                        Text="Guardar Platillo" 
                         Command="{Binding SaveCommand}"
                         TextColor="White" 
                         FontAttributes="Bold" 
-                        WidthRequest="250" 
                         HeightRequest="55" 
                         CornerRadius="15">
                     <Button.Background>
@@ -102,7 +170,7 @@
                         </LinearGradientBrush>
                     </Button.Background>
                 </Button>
-            </HorizontalStackLayout>
+            </Grid>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -51,7 +51,7 @@ public class ClientHistorialPedidosController : Microsoft.Maui.Controls.Bindable
     private async void NavegarADetalle(string id)
     {
         // Navegar al detalle pasando el ID usando Shell routing para mantener la flecha de retroceso
-        await Shell.Current.GoToAsync($"{nameof(AppCafeteria.Views.DetalleTicketPage)}?Id={id}");
+        await Shell.Current.GoToAsync($"{nameof(AppCafeteria.Views.DetalleTicketPage)}?id={id}");
     }
 
     public ICommand RefreshCommand { get; }
