@@ -1,5 +1,6 @@
 using AppCafeteria.Services;
 using AppCafeteria.Models;
+using Plugin.LocalNotification;
 
 namespace AppCafeteria;
 
@@ -12,7 +13,22 @@ public partial class App : Application
 		// Forzar Modo Claro
 		Application.Current.UserAppTheme = AppTheme.Light;
 
+		// Solicitar Permisos de Notificación al arrancar
+		SolicitarPermisosNotificacion();
+
 		InitializeSupabase();
+	}
+
+	private async void SolicitarPermisosNotificacion()
+	{
+		try
+		{
+			if (await LocalNotificationCenter.Current.AreNotificationsEnabled() == false)
+			{
+				await LocalNotificationCenter.Current.RequestNotificationPermission();
+			}
+		}
+		catch { /* Silencio si falla en emulador sin soporte */ }
 	}
 
 	private async void InitializeSupabase()
@@ -20,16 +36,6 @@ public partial class App : Application
 		try
 		{
 			await Services.SupabaseService.InitializeAsync();
-
-			// Fase 3: Parche de datos temporal para Pain au Chocolat
-			try
-			{
-				await SupabaseService.Client.From<Producto>()
-					.Where(p => p.Nombre == "Pain au Chocolat")
-					.Set(p => p.ImagenUrl, "https://www.aliceboulangerie.com.sg/wp-content/uploads/2023/01/Pain-Au-Chocolat-3--scaled.jpg")
-					.Update();
-			}
-			catch { /* Ignorar si falla el parche temporal */ }
 			
 			// Escuchar cambios en la autenticación
 			SupabaseService.Client.Auth.AddStateChangedListener(async (client, state) => 

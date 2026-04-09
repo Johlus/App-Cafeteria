@@ -5,9 +5,10 @@ using System.Windows.Input;
 
 namespace AppCafeteria.Controllers;
 
-public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
+public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject, IDisposable
 {
     public ObservableCollection<DetallePedido> Detalles => CartService.Instance.Detalles;
+    private System.Timers.Timer _refreshTimer;
 
     public decimal Subtotal => CartService.Instance.Subtotal;
     public decimal Total => CartService.Instance.Total;
@@ -46,6 +47,78 @@ public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
         ReducirCantidadCommand = new Command<DetallePedido>(OnReducirCantidad);
 
         Detalles.CollectionChanged += (s, e) => ActualizarTotales();
+
+        // Configurar Refresh Automático cada 10 segundos para Sincronizar Precios
+        _refreshTimer = new System.Timers.Timer(10000);
+        _refreshTimer.Elapsed += (s, e) => SincronizarPreciosYDisponibilidad();
+        _refreshTimer.AutoReset = true;
+        _refreshTimer.Enabled = true;
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer?.Stop();
+        _refreshTimer?.Dispose();
+    }
+
+    private async void SincronizarPreciosYDisponibilidad()
+    {
+        if (Detalles.Count == 0) return;
+
+        try
+        {
+            var response = await SupabaseService.Client.From<Producto>().Get();
+            var productosActualizados = response.Models;
+
+            bool huboCambios = false;
+            var productosARemover = new List<DetallePedido>();
+
+            foreach (var detalle in Detalles)
+            {
+                var pNuevo = productosActualizados.FirstOrDefault(p => p.Id == detalle.ProductoId);
+                if (pNuevo != null)
+                {
+                    // 1. Sincronizar PRECIO si cambió
+                    if (detalle.PrecioUnitario != pNuevo.Precio)
+                    {
+                        detalle.PrecioUnitario = pNuevo.Precio;
+                        huboCambios = true;
+                    }
+                }
+                else
+                {
+                    // 2. El producto ya NO EXISTE en la base de datos
+                    productosARemover.Add(detalle);
+                }
+            }
+
+            // Procesar eliminaciones
+            if (productosARemover.Any())
+            {
+                await MainThread.InvokeOnMainThreadAsync(async () =>
+                {
+                    foreach (var p in productosARemover)
+                    {
+                        var nombre = p.ProductoNombre;
+                        CartService.Instance.QuitarDetalle(p);
+                        await Shell.Current.DisplayAlert("Producto No Disponible", $"Lo sentimos, '{nombre}' ya no forma parte de nuestro menú y ha sido retirado de tu selección.", "Aceptar");
+                    }
+                    ActualizarTotales();
+                });
+            }
+            else if (huboCambios)
+            {
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    ActualizarTotales();
+                });
+                System.Diagnostics.Debug.WriteLine("[CARRITO SYNC] Precios actualizados automáticamente.");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[CARRITO SYNC ERROR] {ex.Message}");
+        }
     }
 
     private void OnCambiarMetodo(string nuevoMetodo)
@@ -120,6 +193,24 @@ public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
                 throw new Exception("No pudimos vincular tu perfil de Google con nuestra base de datos. Por favor, revisa tu conexión.");
             }
 
+            // --- REFUERZO FASE 2: Validar disponibilidad en tiempo real antes de pagar ---
+            var productosIds = Detalles.Select(d => d.ProductoId).Distinct().ToList();
+            var responseProductos = await SupabaseService.Client.From<Producto>().Get();
+            var productosActualizados = responseProductos.Models;
+
+            foreach (var detalle in Detalles)
+            {
+                var productoActual = productosActualizados.FirstOrDefault(p => p.Id == detalle.ProductoId);
+                if (productoActual == null || !productoActual.IsDisponible)
+                {
+                    await MainThread.InvokeOnMainThreadAsync(async () =>
+                    {
+                        await Shell.Current.DisplayAlert("Producto Agotado", $"Lo sentimos, el producto '{detalle.ProductoNombre}' ya no se encuentra disponible. Por favor, retíralo de tu selección para continuar.", "Aceptar");
+                    });
+                    return;
+                }
+            }
+
             // --- NUEVA VALIDACIÓN: Teléfono y Dirección Obligatorios ---
             var usuarioLocal = AuthService.Instance.UsuarioActual;
             if (usuarioLocal == null || string.IsNullOrWhiteSpace(usuarioLocal.Telefono) || string.IsNullOrWhiteSpace(usuarioLocal.Direccion))
@@ -164,7 +255,11 @@ public class ClientCarritoController : Microsoft.Maui.Controls.BindableObject
 
             await SupabaseService.Client.From<DetallePedido>().Insert(detallesAGuardar);
 
-            // 3. Limpiar y Navegar en el hilo principal solo tras el éxito completo
+            // 3. Notificar a Azure (para el Admin) y Localmente (para el Cliente)
+            _ = AzureService.NotificarNuevoPedidoAzure(usuarioLocal.Nombre, this.Total);
+            _ = NotificationHelper.SendNotificationAsync("The Morning Ritual", "¡Tu pedido ha sido enviado con éxito! Estamos preparando tu ritual.");
+
+            // 4. Limpiar y Navegar en el hilo principal solo tras el éxito completo
             MainThread.BeginInvokeOnMainThread(async () =>
             {
                 CartService.Instance.LimpiarCarrito();

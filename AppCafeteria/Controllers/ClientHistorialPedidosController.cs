@@ -6,9 +6,10 @@ using System.Windows.Input;
 
 namespace AppCafeteria.Controllers;
 
-public class ClientHistorialPedidosController : Microsoft.Maui.Controls.BindableObject
+public class ClientHistorialPedidosController : Microsoft.Maui.Controls.BindableObject, IDisposable
 {
     public ObservableCollection<Pedido> PedidosPasados { get; } = new();
+    private System.Timers.Timer _refreshTimer;
 
     private Pedido? _pedidoActivo;
     public Pedido? PedidoActivo
@@ -60,6 +61,18 @@ public class ClientHistorialPedidosController : Microsoft.Maui.Controls.Bindable
     {
         RefreshCommand = new Command(CargarHistorial);
         CargarHistorial();
+
+        // Configurar Refresh Automático cada 15 segundos
+        _refreshTimer = new System.Timers.Timer(15000);
+        _refreshTimer.Elapsed += (s, e) => CargarHistorial();
+        _refreshTimer.AutoReset = true;
+        _refreshTimer.Enabled = true;
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer?.Stop();
+        _refreshTimer?.Dispose();
     }
 
     public async void CargarHistorial()

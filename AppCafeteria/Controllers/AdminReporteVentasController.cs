@@ -7,9 +7,10 @@ using System.Threading.Tasks;
 
 namespace AppCafeteria.Controllers;
 
-public class AdminReporteVentasController : Microsoft.Maui.Controls.BindableObject
+public class AdminReporteVentasController : Microsoft.Maui.Controls.BindableObject, IDisposable
 {
     public ObservableCollection<Pedido> ReportePedidos { get; set; } = new();
+    private System.Timers.Timer _refreshTimer;
     
     private decimal _ingresosTotales;
     public decimal IngresosTotales
@@ -31,6 +32,18 @@ public class AdminReporteVentasController : Microsoft.Maui.Controls.BindableObje
     {
         _ = LoadReportDataAsync();
         VerDetalleCommand = new Command<Pedido>(OnVerDetalle);
+
+        // Configurar Refresh Automático cada 20 segundos
+        _refreshTimer = new System.Timers.Timer(20000);
+        _refreshTimer.Elapsed += async (s, e) => await LoadReportDataAsync();
+        _refreshTimer.AutoReset = true;
+        _refreshTimer.Enabled = true;
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer?.Stop();
+        _refreshTimer?.Dispose();
     }
 
     private async void OnVerDetalle(Pedido pedido)

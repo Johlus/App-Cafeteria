@@ -16,20 +16,45 @@ public class Producto : BaseModel, INotifyPropertyChanged
     [PrimaryKey("id")]
     public string Id { get; set; } = string.Empty;
 
+    private string _nombre = string.Empty;
     [Column("nombre")]
-    public string Nombre { get; set; } = string.Empty;
+    public string Nombre 
+    { 
+        get => _nombre; 
+        set { _nombre = value; OnPropertyChanged(); } 
+    }
 
+    private string _descripcion = string.Empty;
     [Column("descripcion")]
-    public string Descripcion { get; set; } = string.Empty;
+    public string Descripcion 
+    { 
+        get => _descripcion; 
+        set { _descripcion = value; OnPropertyChanged(); } 
+    }
 
+    private decimal _precio;
     [Column("precio")]
-    public decimal Precio { get; set; }
+    public decimal Precio 
+    { 
+        get => _precio; 
+        set { _precio = value; OnPropertyChanged(); } 
+    }
 
+    private string _imagenUrl = string.Empty;
     [Column("imagen_url")]
-    public string ImagenUrl { get; set; } = string.Empty;
+    public string ImagenUrl 
+    { 
+        get => _imagenUrl; 
+        set { _imagenUrl = value; OnPropertyChanged(); } 
+    }
 
+    private bool _isDisponible = true;
     [Column("is_disponible")]
-    public bool IsDisponible { get; set; } = true;
+    public bool IsDisponible 
+    { 
+        get => _isDisponible;
+        set { _isDisponible = value; OnPropertyChanged(); }
+    }
 
     // Propiedades para la UI (no mapeadas a DB)
     private int _cantidad = 1;

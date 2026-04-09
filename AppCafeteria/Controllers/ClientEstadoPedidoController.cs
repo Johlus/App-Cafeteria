@@ -5,9 +5,10 @@ using System.Windows.Input;
 
 namespace AppCafeteria.Controllers;
 
-public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObject
+public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObject, IDisposable
 {
     private Pedido? _ultimoPedido;
+    private System.Timers.Timer _refreshTimer;
     public Pedido? UltimoPedido
     {
         get => _ultimoPedido;
@@ -51,6 +52,23 @@ public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObje
     {
         CancelOrderCommand = new Command(OnCancelOrder);
         CargarDatos();
+
+        // Configurar Refresh Automático cada 6 segundos
+        _refreshTimer = new System.Timers.Timer(6000);
+        _refreshTimer.Elapsed += (s, e) => {
+            if (TienePedidoActivo)
+            {
+                CargarDatos();
+            }
+        };
+        _refreshTimer.AutoReset = true;
+        _refreshTimer.Enabled = true;
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer?.Stop();
+        _refreshTimer?.Dispose();
     }
 
     private async void OnCancelOrder()
@@ -62,6 +80,10 @@ public class ClientEstadoPedidoController : Microsoft.Maui.Controls.BindableObje
         {
             try
             {
+                // Notificar al Admin antes de guardar en DB (para capturar el nombre del cliente del perfil cargado)
+                var nombreCliente = AuthService.Instance.UsuarioActual?.Nombre ?? "Un cliente";
+                _ = AzureService.NotificarCancelacionAzure(nombreCliente, UltimoPedido.Id);
+
                 UltimoPedido.Estado = OrderStatus.Cancelado;
                 await SupabaseService.Client.From<Pedido>().Update(UltimoPedido);
                 await Shell.Current.DisplayAlert("Ritual", "Tu pedido ha sido cancelado.", "OK");
